@@ -23,4 +23,3 @@ El proyecto está en `C:\Users\usuario\Desktop\dev\Mi turno` (trasladado ahí el
 ## Siguiente paso
 
 1. Re-verificar esta documentación contra el código real en `C:\Users\usuario\Desktop\dev\Mi turno`.
-2. Retomar la migración a React Server Components con `@vitejs/plugin-rsc`.
