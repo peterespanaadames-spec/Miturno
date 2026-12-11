@@ -1,0 +1,13 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+data/
+
+# rsc harness: machine state and managed copies
+.rsc/
+.opencode/rsc/
