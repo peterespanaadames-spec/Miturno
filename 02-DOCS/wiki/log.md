@@ -10,3 +10,4 @@ updated: 2026-12-11
 - 2026-12-11: Se documentó el proyecto a partir de lo observado en la sesión; ver [gaps](project/gaps.md).
 - 2026-12-11: El harness y la documentación se trasladaron de `Downloads\mi-turno` a `Desktop\dev\Mi turno` (donde ya estaba el código) y se eliminó la carpeta anterior.
 - 2026-12-11: Se verificó el despliegue en vivo (Render + Supabase): RLS descarta las escrituras porque la app no está autenticada. Detalle en [deployment](project/deployment.md).
+- 2026-12-11: RLS quedó abierto para la app y se verificaron escrituras (`PATCH`/`upsert` → 200 con fila). Se corrigieron ids UUID inválidos y errores silenciosos en `src/lib/store.ts` (tsc y build OK).

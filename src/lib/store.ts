@@ -109,6 +109,17 @@ const INITIAL_QUEUE: Queue = {
 const broadcast =
   typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('mi_turno_realtime') : null;
 
+/** Genera un UUID v4 válido para las columnas uuid de Supabase. */
+function newUuid(): string {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID();
+  }
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = (Math.random() * 16) | 0;
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16);
+  });
+}
+
 if (broadcast) {
   broadcast.onmessage = () => {
     window.dispatchEvent(new Event('mi_turno_updated'));
@@ -214,34 +225,14 @@ export class QueueStore {
           ]);
 
           if (!wsRes.error && !qRes.error) {
-            let wsData = wsRes.data || [];
-            let qData = qRes.data || [];
+            const wsData = wsRes.data || [];
+            const qData = qRes.data || [];
 
-            if (wsData.length === 0 && supabase) {
-              await supabase.from('workspaces').upsert({
-                id: INITIAL_WORKSPACE.id,
-                slug: INITIAL_WORKSPACE.slug,
-                name: INITIAL_WORKSPACE.name,
-                brand_color: INITIAL_WORKSPACE.brand_color,
-              });
-              const r2 = await supabase.from('workspaces').select('*');
-              wsData = r2.data || [INITIAL_WORKSPACE];
-            }
-
-            if (qData.length === 0 && supabase) {
-              await supabase.from('queues').upsert({
-                id: INITIAL_QUEUE.id,
-                workspace_id: INITIAL_QUEUE.workspace_id,
-                name: INITIAL_QUEUE.name,
-                slug: INITIAL_QUEUE.slug,
-                status: INITIAL_QUEUE.status,
-                ticket_prefix: INITIAL_QUEUE.ticket_prefix,
-                avg_service_minutes: INITIAL_QUEUE.avg_service_minutes,
-                settings_json: INITIAL_QUEUE.settings,
-                services_json: INITIAL_QUEUE.services,
-              });
-              const r3 = await supabase.from('queues').select('*');
-              qData = r3.data || [INITIAL_QUEUE];
+            if (wsData.length === 0 || qData.length === 0) {
+              // La base se aprovisiona con supabase/schema.sql; no sembrar desde el navegador.
+              console.warn(
+                '[supabase] Faltan datos iniciales. Ejecuta supabase/schema.sql en el SQL Editor de Supabase.'
+              );
             }
 
             const workspaces: Workspace[] = wsData.map((w: any) => ({
@@ -382,7 +373,13 @@ export class QueueStore {
           name: workspace.name,
           brand_color: workspace.brand_color,
         })
-        .then(() => void this.syncFromServer(true));
+        .then(({ error }) => {
+          if (error) {
+            console.error('[supabase] No se pudo guardar el espacio de trabajo:', error.message);
+            return;
+          }
+          void this.syncFromServer(true);
+        });
       return;
     }
 
@@ -427,7 +424,13 @@ export class QueueStore {
           settings_json: normalized.settings,
           services_json: normalized.services,
         })
-        .then(() => void this.syncFromServer(true));
+        .then(({ error }) => {
+          if (error) {
+            console.error('[supabase] No se pudo guardar la cola:', error.message);
+            return;
+          }
+          void this.syncFromServer(true);
+        });
       return;
     }
 
@@ -445,7 +448,7 @@ export class QueueStore {
   static async createQueue(workspaceId: string, name: string): Promise<Queue> {
     const prefix = name.substring(0, 1).toUpperCase() + '-';
     const newQ: Queue = {
-      id: 'queue-' + Math.random().toString(36).substring(2, 9),
+      id: newUuid(),
       workspace_id: workspaceId,
       name,
       slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'cola',
@@ -515,7 +518,13 @@ export class QueueStore {
         .from('queues')
         .delete()
         .eq('id', queueId)
-        .then(() => void this.syncFromServer(true));
+        .then(({ error }) => {
+          if (error) {
+            console.error('[supabase] No se pudo eliminar la cola:', error.message);
+            return;
+          }
+          void this.syncFromServer(true);
+        });
       return;
     }
 
@@ -562,7 +571,7 @@ export class QueueStore {
     const matchedService = queue.services.find((s) => s.name === chosenService);
 
     const newVisit: QueueVisit = {
-      id: 'visit-' + Math.random().toString(36).substring(2, 9),
+      id: newUuid(),
       queue_id: queue.id,
       ticket_code: ticketCode,
       visitor_name: (data.visitor_name || '').trim() || 'Visitante',
@@ -664,7 +673,13 @@ export class QueueStore {
           completed_at: visit?.completed_at,
         })
         .eq('id', visitId)
-        .then(() => void this.syncFromServer(true));
+        .then(({ error }) => {
+          if (error) {
+            console.error('[supabase] No se pudo actualizar la visita:', error.message);
+            return;
+          }
+          void this.syncFromServer(true);
+        });
       return;
     }
 
@@ -696,7 +711,13 @@ export class QueueStore {
         .from('queue_visits')
         .update({ counter_label: targetCounter, operator_name: operatorName })
         .eq('id', visitId)
-        .then(() => void this.syncFromServer(true));
+        .then(({ error }) => {
+          if (error) {
+            console.error('[supabase] No se pudo transferir la visita:', error.message);
+            return;
+          }
+          void this.syncFromServer(true);
+        });
       return;
     }
 
