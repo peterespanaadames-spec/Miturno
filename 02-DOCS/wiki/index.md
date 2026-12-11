@@ -13,6 +13,7 @@ Punto de entrada a la documentación del proyecto.
 - [Overview](project/overview.md) — qué es mi-turno, stack, scripts y estructura.
 - [Servidor](project/server.md) — Express, persistencia JSON, SSE y API.
 - [Frontend](project/frontend.md) — entradas, rutas, páginas y librerías.
+- [Despliegue verificado](project/deployment.md) — Render y Supabase, hallazgos en vivo.
 - [Brechas y pendientes](project/gaps.md) — lo que no se pudo verificar.
 
 ## Harness
