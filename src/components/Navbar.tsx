@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
 import { QueueStore } from '../lib/store';
-import { QrCode, LayoutGrid, Play, Settings, Monitor, ExternalLink, Menu, X } from 'lucide-react';
+import { supabase, isSupabaseConfigured } from '../lib/supabase';
+import { QrCode, LayoutGrid, Play, Settings, Monitor, ExternalLink, Menu, X, LogOut } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { workspaceSlug, queueId } = useParams<{ workspaceSlug?: string; queueId?: string }>();
@@ -89,6 +90,17 @@ export const Navbar: React.FC = () => {
             <ExternalLink className="w-3.5 h-3.5" />
           </Link>
 
+          {isSupabaseConfigured && supabase && (
+            <button
+              type="button"
+              onClick={() => void supabase?.auth.signOut()}
+              className="hidden sm:inline-flex items-center gap-1.5 text-neutral-500 hover:text-[#111111] text-xs font-semibold px-2 py-2 rounded-full transition-colors"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Salir</span>
+            </button>
+          )}
+
           <button
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
@@ -130,6 +142,20 @@ export const Navbar: React.FC = () => {
             <ExternalLink className="w-4 h-4" />
             <span>Ticket Móvil QR</span>
           </Link>
+
+          {isSupabaseConfigured && supabase && (
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                void supabase?.auth.signOut();
+              }}
+              className="flex w-full items-center justify-center space-x-2 mt-1 px-4 py-2.5 rounded-full text-sm font-semibold text-neutral-600 hover:bg-neutral-100"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Salir</span>
+            </button>
+          )}
         </div>
       )}
     </header>

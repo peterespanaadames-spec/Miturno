@@ -22,8 +22,14 @@ updated: 2026-12-11
 - Riesgo asumido: al no haber login, cualquier cliente con la clave pública puede escribir. La alternativa segura es Supabase Auth para staff.
 - El servidor Express de Render sigue activo con su propia base JSON (`/api/state`, cola `queue-1`), **separada** de Supabase (cola `2222…`). Conviene una única fuente de verdad; la app ya usa Supabase.
 
+## Login de staff
+
+- `src/pages/LoginPage.tsx` + `StaffGate` en `src/App.tsx`: las rutas `/w/...` piden sesión de Supabase Auth; el ticket del visitante (`/q/:queueId`) y la pantalla de sala (`.../display`) siguen públicas.
+- Botón "Salir" en `src/components/Navbar.tsx`.
+- Pasos para activarlo: crear el usuario en Supabase (Authentication → Users), asignarle el espacio con `supabase/staff-auth.sql` (incluye las políticas RLS estrictas) y desplegar.
+
 ## Pendiente
 
-- Replegar el frontend con las correcciones de ids UUID y errores visibles (`src/lib/store.ts`).
-- Decidir si se agrega login de staff (Supabase Auth) para cerrar la escritura pública.
+- Replegar el frontend con estos cambios (`npm run build` OK, `tsc` OK).
+- Crear el usuario de staff y ejecutar `supabase/staff-auth.sql` en Supabase.
 - Retirar o alinear la base JSON del servidor Express.
